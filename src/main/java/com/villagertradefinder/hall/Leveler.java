@@ -83,6 +83,8 @@ public final class Leveler {
     private static ItemStack countedResult;
     /** Items we bought from villagers (results), to put away in storage. */
     private static final Set<Item> bought = new HashSet<>();
+    /** Bought items we already said have no room in storage (said once per run). */
+    private static final Set<Item> toldFull = new HashSet<>();
 
     // Fetching
     private static final Map<Item, Integer> shopping = new LinkedHashMap<>();
@@ -146,6 +148,9 @@ public final class Leveler {
         paused = false;
         storedAtEnd = false;
         bought.clear();
+        toldFull.clear();
+        // Chests may have been emptied since: look again.
+        for (Storage.Chest c : Storage.all()) c.full = false;
         Upkeep.reset();
         enter(State.CHOOSE);
         Chat.say(ChatFormatting.GREEN, "villager-trade-finder.level.started", goals.size());
@@ -614,6 +619,7 @@ public final class Leveler {
                 Storage.noteContents(chest, chestStacks(menu, me));
                 me.closeContainer();
                 route.removeFirst();
+                if (chest.full) rerouteStoring(me);
                 // Skip chests that can't help any more.
                 route.removeIf(c -> !worthVisiting(c, me));
                 fetchStage = 0;
@@ -621,6 +627,20 @@ public final class Leveler {
                 delay = 5;
             }
             default -> { }
+        }
+    }
+
+    /** The chest we were storing in is full: send what's left to the next chest that takes it, or say there's no room. */
+    private static void rerouteStoring(LocalPlayer me) {
+        if (!settings().storeBought) return;
+        for (Item item : bought) {
+            if (TradeFinder.countItem(me, item) == 0) continue;
+            Storage.Chest next = Storage.placeToStore(item, me.position());
+            if (next != null) {
+                if (!route.contains(next)) route.add(next);
+            } else if (toldFull.add(item)) {
+                Chat.say(ChatFormatting.YELLOW, "villager-trade-finder.level.storage-full", new ItemStack(item).getHoverName());
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package com.villagertradefinder.compat;
 
 import com.villagertradefinder.TradeFinderClient;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -25,21 +26,35 @@ public final class BaritoneCompat {
         return available;
     }
 
-    /** Starts pathing to the block at {@code goal}. Returns false if Baritone couldn't be used. */
-    public static boolean goTo(Vec3 goal) {
+    /**
+     * Starts pathing to within {@code range} blocks of {@code goal} (GoalNear: the target is often a chest or a
+     * villager, which you can't stand on). Returns false if Baritone couldn't be used.
+     */
+    public static boolean goTo(Vec3 goal, int range) {
         try {
-            Object baritone = primaryBaritone();
-            Object process = Class.forName("baritone.api.IBaritone").getMethod("getCustomGoalProcess").invoke(baritone);
-            Class<?> goalClass = Class.forName("baritone.api.pathing.goals.GoalBlock");
-            Object goalBlock = goalClass.getConstructor(int.class, int.class, int.class)
-                    .newInstance((int) Math.floor(goal.x), (int) Math.floor(goal.y), (int) Math.floor(goal.z));
+            Object process = customGoalProcess();
+            Class<?> goalClass = Class.forName("baritone.api.pathing.goals.GoalNear");
+            Object goalNear = goalClass.getConstructor(BlockPos.class, int.class).newInstance(BlockPos.containing(goal), range);
             Class<?> goalInterface = Class.forName("baritone.api.pathing.goals.Goal");
-            Class.forName("baritone.api.process.ICustomGoalProcess").getMethod("setGoalAndPath", goalInterface).invoke(process, goalBlock);
+            Class.forName("baritone.api.process.ICustomGoalProcess").getMethod("setGoalAndPath", goalInterface).invoke(process, goalNear);
             return true;
         } catch (Throwable e) {
             TradeFinderClient.LOG.warn("Couldn't use Baritone, walking instead", e);
             return false;
         }
+    }
+
+    /** True while Baritone is still working on the goal we gave it. */
+    public static boolean isBusy() {
+        try {
+            return (Boolean) Class.forName("baritone.api.process.IBaritoneProcess").getMethod("isActive").invoke(customGoalProcess());
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static Object customGoalProcess() throws ReflectiveOperationException {
+        return Class.forName("baritone.api.IBaritone").getMethod("getCustomGoalProcess").invoke(primaryBaritone());
     }
 
     public static void cancel() {

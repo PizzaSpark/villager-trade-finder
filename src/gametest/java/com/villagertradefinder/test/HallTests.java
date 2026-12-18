@@ -120,6 +120,96 @@ final class HallTests {
     }
 
     /** Then asks for tripwire hooks: a master fletcher offers 2 of 3 trades, so it either has them or is marked "No ...". */
+    private static final net.minecraft.core.BlockPos FULL_CHEST = new net.minecraft.core.BlockPos(-3, -60, 20);
+    private static final net.minecraft.core.BlockPos EMPTY_CHEST = new net.minecraft.core.BlockPos(6, -60, 22);
+
+    /**
+     * Storing bought items with Baritone walking: the nearest storage chest is full, so they go to the next one.
+     * Then both are full: the items stay and the player is told. Uses {@link FakeBaritone} (same API calls as Baritone).
+     */
+    @SuppressWarnings("unchecked")
+    static void storeWithBaritone(ClientGameTestContext ctx, TestServerContext server) {
+        server.runCommand("clear @a");
+        server.runCommand("fill -5 -60 17 8 -57 24 minecraft:air");
+        StringBuilder cobble = new StringBuilder();
+        for (int i = 0; i < 27; i++) cobble.append(i == 0 ? "" : ",").append("{Slot:").append(i).append("b,id:\"minecraft:cobblestone\",count:64}");
+        server.runCommand("setblock -3 -60 20 minecraft:chest{Items:[" + cobble + "]}");
+        server.runCommand("setblock 6 -60 22 minecraft:chest");
+        server.runCommand("give @a minecraft:arrow 40");
+        ctx.waitTicks(5);
+        java.lang.reflect.Field boughtField;
+        try {
+            boughtField = com.villagertradefinder.hall.Leveler.class.getDeclaredField("bought");
+        } catch (NoSuchFieldException e) {
+            throw new AssertionError(e);
+        }
+        boughtField.setAccessible(true);
+        ctx.runOnClient(mc -> {
+            com.villagertradefinder.hall.Storage.clearAll();
+            for (var at : new net.minecraft.core.BlockPos[] { FULL_CHEST, EMPTY_CHEST }) {
+                var c = new com.villagertradefinder.hall.Storage.Chest();
+                c.x = at.getX(); c.y = at.getY(); c.z = at.getZ();
+                com.villagertradefinder.hall.Storage.all().add(c);
+            }
+            com.villagertradefinder.config.TradeFinderConfig.get().settings.useBaritone = true;
+            FakeBaritone.goals.clear();
+            // A job nobody here has, so the run goes straight to putting away what was "bought".
+            com.villagertradefinder.hall.Leveler.clearGoals();
+            com.villagertradefinder.hall.Leveler.addGoal("minecraft:armorer", null);
+            com.villagertradefinder.hall.Leveler.start();
+            try {
+                ((java.util.Set<net.minecraft.world.item.Item>) boughtField.get(null)).add(net.minecraft.world.item.Items.ARROW);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        ctx.waitFor(mc -> com.villagertradefinder.hall.Leveler.state == com.villagertradefinder.hall.Leveler.State.FETCH, 20 * 10);
+        ctx.waitFor(mc -> !com.villagertradefinder.hall.Leveler.isRunning(), 20 * 90);
+        ctx.waitTicks(10);
+        TradeFinderGameTest.shot(ctx, "hall-16-stored-baritone");
+        int arrowsLeft = ctx.computeOnClient(mc -> com.villagertradefinder.TradeFinder.countItem(mc.player, net.minecraft.world.item.Items.ARROW));
+        int arrowsStored = server.computeOnServer(sv -> {
+            var be = (net.minecraft.world.level.block.entity.ChestBlockEntity) sv.overworld().getBlockEntity(EMPTY_CHEST);
+            int n = 0;
+            for (int i = 0; i < be.getContainerSize(); i++) if (be.getItem(i).is(net.minecraft.world.item.Items.ARROW)) n += be.getItem(i).getCount();
+            return n;
+        });
+        String goals = ctx.computeOnClient(mc -> FakeBaritone.goals.stream().map(g -> g.pos.toShortString()).toList().toString());
+        boolean fullMarked = ctx.computeOnClient(mc -> com.villagertradefinder.hall.Storage.at(FULL_CHEST).full);
+        System.out.println("BARITONE goals " + goals + " arrowsLeft " + arrowsLeft + " stored " + arrowsStored + " fullMarked " + fullMarked);
+        if (arrowsLeft != 0 || arrowsStored != 40) throw new AssertionError("Arrows not moved to the chest with room: left " + arrowsLeft + ", stored " + arrowsStored);
+        if (!fullMarked) throw new AssertionError("Full chest not noted as full");
+        if (!goals.contains(FULL_CHEST.toShortString()) || !goals.contains(EMPTY_CHEST.toShortString())) {
+            throw new AssertionError("Baritone wasn't sent to both chests: " + goals);
+        }
+
+        // Both full now: the arrows stay in the inventory, and the player hears why.
+        StringBuilder sticks = new StringBuilder();
+        for (int i = 0; i < 27; i++) sticks.append(i == 0 ? "" : ",").append("{Slot:").append(i).append("b,id:\"minecraft:stick\",count:64}");
+        server.runCommand("setblock 6 -60 22 minecraft:air");
+        server.runCommand("setblock 6 -60 22 minecraft:chest{Items:[" + sticks + "]}");
+        server.runCommand("give @a minecraft:arrow 40");
+        ctx.waitTicks(5);
+        ctx.runOnClient(mc -> {
+            com.villagertradefinder.hall.Leveler.start();
+            try {
+                ((java.util.Set<net.minecraft.world.item.Item>) boughtField.get(null)).add(net.minecraft.world.item.Items.ARROW);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        ctx.waitFor(mc -> !com.villagertradefinder.hall.Leveler.isRunning(), 20 * 90);
+        ctx.waitTicks(10);
+        TradeFinderGameTest.shot(ctx, "hall-17-storage-full");
+        int kept = ctx.computeOnClient(mc -> com.villagertradefinder.TradeFinder.countItem(mc.player, net.minecraft.world.item.Items.ARROW));
+        if (kept != 40) throw new AssertionError("With every chest full, the arrows should stay: " + kept);
+
+        ctx.runOnClient(mc -> {
+            com.villagertradefinder.config.TradeFinderConfig.get().settings.useBaritone = false;
+            com.villagertradefinder.hall.Leveler.clearGoals();
+        });
+    }
+
     static void fletcherToMaster(ClientGameTestContext ctx) {
         ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf level clear"));
         ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf level fletcher until tripwire hook"));

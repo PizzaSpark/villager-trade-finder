@@ -16,6 +16,11 @@ public final class Movement {
 
     private static boolean walking = false;
     private static boolean usingBaritone = false;
+    /** Where Baritone was sent, and for how many ticks it has been idle without getting there. */
+    private static Vec3 baritoneGoal = null;
+    private static int baritoneIdle = 0;
+    /** Baritone gave up on this goal: walk to it ourselves instead. */
+    private static Vec3 baritoneFailed = null;
     /** Most the head turns per tick while walking, in degrees. */
     private static final float MAX_TURN = 15f;
 
@@ -35,9 +40,17 @@ public final class Movement {
             return true;
         }
 
-        if (TradeFinderConfig.get().settings.useBaritone && BaritoneCompat.isAvailable()) {
-            if (!usingBaritone) {
-                usingBaritone = BaritoneCompat.goTo(goal);
+        if (TradeFinderConfig.get().settings.useBaritone && BaritoneCompat.isAvailable() && !goal.equals(baritoneFailed)) {
+            if (!usingBaritone || !goal.equals(baritoneGoal)) {
+                usingBaritone = BaritoneCompat.goTo(goal, Math.max(1, (int) Math.floor(reach)));
+                baritoneGoal = goal;
+                baritoneIdle = 0;
+            } else if (!BaritoneCompat.isBusy() && ++baritoneIdle > 40) {
+                // Baritone stopped short (no path): walk the rest ourselves.
+                TradeFinderClient.LOG.info("Baritone stopped before reaching {}, walking instead", goal);
+                BaritoneCompat.cancel();
+                usingBaritone = false;
+                baritoneFailed = goal;
             }
             if (usingBaritone) return false;
         }
@@ -67,5 +80,7 @@ public final class Movement {
             BaritoneCompat.cancel();
             usingBaritone = false;
         }
+        baritoneGoal = null;
+        baritoneFailed = null;
     }
 }

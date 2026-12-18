@@ -47,6 +47,8 @@ public final class Storage {
         /** Item id → count, from the last time the bot looked inside (empty = never looked). */
         public Map<String, Integer> contents = new LinkedHashMap<>();
         public boolean looked;
+        /** No empty slot the last time the bot looked inside: not used for storing until it's looked at again. */
+        public boolean full;
 
         public BlockPos pos() {
             return new BlockPos(x, y, z);
@@ -105,7 +107,7 @@ public final class Storage {
     public static Chest placeToStore(Item item, net.minecraft.world.phys.Vec3 from) {
         Chest best = null;
         for (Chest c : all()) {
-            if (!c.accepts(item)) continue;
+            if (!c.accepts(item) || c.full) continue;
             if (best == null || (best.only.isEmpty() && !c.only.isEmpty())
                     || (best.only.isEmpty() == c.only.isEmpty() && from.distanceToSqr(c.x, c.y, c.z) < from.distanceToSqr(best.x, best.y, best.z))) {
                 best = c;
@@ -119,6 +121,7 @@ public final class Storage {
         chest.contents.clear();
         for (ItemStack s : stacks) if (!s.isEmpty()) chest.contents.merge(id(s.getItem()), s.getCount(), Integer::sum);
         chest.looked = true;
+        chest.full = stacks.stream().noneMatch(ItemStack::isEmpty);
         save();
     }
 

@@ -34,7 +34,8 @@ public final class StorageOutlines {
                 }
                 Gizmos.cuboid(box.inflate(0.002), GizmoStyle.stroke(EMERALD, 2.5f));
                 String tag = Component.translatable("villager-trade-finder.label.storage").getString()
-                        + (chest.only.isEmpty() ? "" : ": " + chest.onlyText());
+                        + (chest.only.isEmpty() ? "" : ": " + chest.onlyText())
+                        + (chest.full ? " " + Component.translatable("villager-trade-finder.label.storage-full").getString() : "");
                 Gizmos.billboardText(tag, new net.minecraft.world.phys.Vec3((box.minX + box.maxX) / 2, box.maxY + 0.3, (box.minZ + box.maxZ) / 2),
                         TextGizmo.Style.forColorAndCentered(EMERALD));
             }
