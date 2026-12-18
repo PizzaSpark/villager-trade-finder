@@ -197,7 +197,17 @@ public final class Upkeep {
                     if (!me.level().isDarkOutside()) doing = Need.NONE;
                     return;
                 }
-                if (!me.level().isDarkOutside() || bed == null || !(me.level().getBlockState(bed).getBlock() instanceof BedBlock) || ticks > 20 * 40) {
+                var bedState = bed == null ? null : me.level().getBlockState(bed);
+                boolean usable = bedState != null && bedState.getBlock() instanceof BedBlock && !bedState.getValue(BedBlock.OCCUPIED);
+                if (!usable && bedState != null && bedState.getBlock() instanceof BedBlock) {
+                    // Someone (often a villager) took it: try another bed.
+                    BlockPos other = findBed(me);
+                    if (other != null) {
+                        bed = other;
+                        return;
+                    }
+                }
+                if (!me.level().isDarkOutside() || !usable || ticks > 20 * 40) {
                     if (ticks > 20 * 40) {
                         Chat.say(ChatFormatting.YELLOW, "villager-trade-finder.upkeep.cant-sleep");
                         noBedUntil = System.currentTimeMillis() + 120_000;
@@ -206,7 +216,7 @@ public final class Upkeep {
                     return;
                 }
                 Vec3 middle = Vec3.atCenterOf(bed);
-                if (me.getEyePosition().distanceTo(middle) > 3.5 && !Movement.walkTo(middle, 1.5)) return;
+                if (me.position().distanceTo(middle) > 2.5 && !Movement.walkTo(middle, 1.2)) return;
                 Movement.stop();
                 if (!RotationTools.aim(middle)) return;
                 if (ticks % 30 == 0) {
@@ -251,7 +261,8 @@ public final class Upkeep {
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-BED_SEARCH, -4, -BED_SEARCH), at.offset(BED_SEARCH, 4, BED_SEARCH))) {
-            if (!(me.level().getBlockState(p).getBlock() instanceof BedBlock)) continue;
+            var state = me.level().getBlockState(p);
+            if (!(state.getBlock() instanceof BedBlock) || state.getValue(BedBlock.OCCUPIED)) continue;
             double d = p.distSqr(at);
             if (d < bestDistance) {
                 bestDistance = d;

@@ -87,6 +87,7 @@ public class TradeFinderGameTest implements FabricClientGameTest {
             HallTests.levelFletcher(ctx, server);
             HallTests.fletcherToMaster(ctx);
             HallTests.upkeep(ctx, server);
+            HallTests.sleepAndDangerModes(ctx, server);
         }
     }
 

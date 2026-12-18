@@ -212,7 +212,68 @@ final class HallTests {
         server.runCommand("kill @e[type=minecraft:zombie]");
         ctx.waitFor(mc -> com.villagertradefinder.hall.Leveler.state != com.villagertradefinder.hall.Leveler.State.UPKEEP
                 || !com.villagertradefinder.hall.Leveler.isRunning(), 20 * 20);
-        ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf level stop"));
+        // Keep it running for the next checks.
+    }
+
+    private static boolean levelerIn(net.minecraft.client.Minecraft mc, com.villagertradefinder.hall.Leveler.State state) {
+        return com.villagertradefinder.hall.Leveler.state == state;
+    }
+
+    private static void setDanger(ClientGameTestContext ctx, String mode) {
+        ctx.runOnClient(mc -> com.villagertradefinder.config.TradeFinderConfig.get().settings.dangerResponse = mode);
+    }
+
+    /** Sleeping at night, then the other danger modes: walk away, warn only, stop. Runs after {@link #upkeep}. */
+    static void sleepAndDangerModes(ClientGameTestContext ctx, TestServerContext server) {
+        // ---- sleep: a bed nearby, midnight, time allowed to pass so sleeping skips the night
+        server.runCommand("difficulty peaceful");
+        // In the open part of the hall area (the player may be anywhere after leveling), away from the villagers' cells.
+        // Three beds: the two villagers may walk over and take some at night (their cells are open on one side).
+        for (int[] at : new int[][] { { -1, 15 }, { 5, 15 }, { -1, 9 } }) {
+            server.runCommand("setblock " + at[0] + " -60 " + at[1] + " minecraft:red_bed[facing=east,part=foot]");
+            server.runCommand("setblock " + (at[0] + 1) + " -60 " + at[1] + " minecraft:red_bed[facing=east,part=head]");
+        }
+        server.runCommand("gamerule advance_time true");
+        server.runCommand("time set midnight");
+        ctx.waitFor(mc -> mc.player.isSleeping(), 20 * 40);
+        ctx.waitTicks(20);
+        TradeFinderGameTest.shot(ctx, "hall-13-sleeping");
+        ctx.waitFor(mc -> !mc.player.isSleeping() && !mc.level.isDarkOutside(), 20 * 40);
+        ctx.waitFor(mc -> !levelerIn(mc, com.villagertradefinder.hall.Leveler.State.UPKEEP), 20 * 10);
+        server.runCommand("gamerule advance_time false");
+        server.runCommand("time set noon");
+        if (!ctx.computeOnClient(mc -> com.villagertradefinder.hall.Leveler.isRunning())) {
+            throw new AssertionError("Leveling stopped after sleeping");
+        }
+        ctx.waitTicks(20);
+
+        server.runCommand("difficulty easy");
+        // ---- warn only: carries on with the zombie there
+        setDanger(ctx, "WARN");
+        server.runCommand("execute at @p run summon minecraft:zombie ~-2 ~ ~2 {NoAI:1b,PersistenceRequired:1b}");
+        ctx.waitTicks(60);
+        boolean warnedOnly = ctx.computeOnClient(mc -> com.villagertradefinder.hall.Leveler.isRunning()
+                && !levelerIn(mc, com.villagertradefinder.hall.Leveler.State.UPKEEP));
+        if (!warnedOnly) throw new AssertionError("WARN mode paused or stopped: " + ctx.computeOnClient(mc -> com.villagertradefinder.hall.Leveler.state));
+        server.runCommand("kill @e[type=minecraft:zombie]");
+        ctx.waitTicks(10);
+
+        // ---- walk away: the player moves away from the zombie, then carries on when it's gone
+        setDanger(ctx, "RETREAT");
+        double[] before = ctx.computeOnClient(mc -> new double[] { mc.player.getX(), mc.player.getZ() });
+        server.runCommand("execute at @p run summon minecraft:zombie ~-2 ~ ~2 {NoAI:1b,PersistenceRequired:1b}");
+        ctx.waitFor(mc -> Math.hypot(mc.player.getX() - before[0], mc.player.getZ() - before[1]) > 2.0, 20 * 15);
+        TradeFinderGameTest.shot(ctx, "hall-14-retreat");
+        server.runCommand("kill @e[type=minecraft:zombie]");
+        ctx.waitFor(mc -> !levelerIn(mc, com.villagertradefinder.hall.Leveler.State.UPKEEP), 20 * 30);
+
+        // ---- stop: leveling ends
+        setDanger(ctx, "STOP");
+        server.runCommand("execute at @p run summon minecraft:zombie ~-2 ~ ~2 {NoAI:1b,PersistenceRequired:1b}");
+        ctx.waitFor(mc -> !com.villagertradefinder.hall.Leveler.isRunning(), 20 * 10);
+        server.runCommand("kill @e[type=minecraft:zombie]");
+
+        setDanger(ctx, "PAUSE");
         server.runCommand("difficulty peaceful");
         ctx.waitTicks(10);
     }
