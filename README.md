@@ -89,5 +89,3 @@ Requires the tools in `..\.tools` (Java 25 and a Gradle home):
 ## License
 
 MIT, see `LICENSE`.
-
-The icon is a placeholder drawn by `art/make_icon.py`; a hand-drawn icon replaces it before release.

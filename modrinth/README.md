@@ -67,7 +67,7 @@ Based on Modrinth's Content Rules and its Content Disclosures help article (as s
 | --- | --- | --- |
 | AI-generated code | **Yes** | Most of the mod's code was written with Claude (an AI assistant). |
 | AI-generated text | No | Your decision (2026-12-18): disclose AI-generated code only. |
-| AI-generated assets | No | Your decision (2026-12-18): disclose AI-generated code only, and the icon (from `art/make_icon.py`) is used on Modrinth. |
+| AI-generated assets | No | Your decision (2026-12-18): disclose AI-generated code only. |
 | AI functionality | No | Nothing uses AI while running. |
 | Contains Advertisements | No | |
 | Contains Paid Features | No | |
@@ -81,7 +81,7 @@ movement hacks (flight, speed, teleporting) and duplication. This mod's walking 
 walking, and the old "teleport to villager" option has been removed for this reason. The
 description says plainly what the mod does on its own and warns that some servers forbid it.
 
-**Icon note:** the icon is the 32×32 pixel art from `art/make_icon.py`, saved at 512×512 as the mod's `icon.png`. It's used on Modrinth too (your decision, 2026-12-18). `.\modrinth.ps1 sync --apply` uploads it. The gallery images are real in-game screenshots.
+**Icon note:** the icon is the mod's 512×512 pixel-art `icon.png`, also used on Modrinth. `.\modrinth.ps1 sync --apply` uploads it. The gallery images are real in-game screenshots.
 
 ## 8. Submit for review
 
