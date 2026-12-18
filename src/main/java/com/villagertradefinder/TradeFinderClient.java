@@ -44,7 +44,7 @@ public final class TradeFinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         pickKey = bind("pick", InputConstants.KEY_I);
-        startStopKey = bind("start-stop", InputConstants.KEY_O);
+        startStopKey = bind("start-stop", InputConstants.KEY_U);
         screenKey = bind("open", InputConstants.KEY_C);
         pauseKey = bind("pause", InputConstants.KEY_J);
         storageKey = bind("storage", InputConstants.KEY_K);
@@ -62,6 +62,7 @@ public final class TradeFinderClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((listener, mc) -> {
             TradeFinder.forget();
             Leveler.stop(null);
+            AutomationLock.release();
             VillagerMemory.leave();
         });
 
@@ -81,6 +82,7 @@ public final class TradeFinderClient implements ClientModInitializer {
         TradeFinder.onTick();
         Leveler.tick();
         VillagerMemory.tick();
+        com.villagertradefinder.hall.StorageOutlines.tick(mc);
         if (screenRequested) {
             screenRequested = false;
             mc.gui.setScreen(new TradeFinderScreen(mc.gui.screen()));

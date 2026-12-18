@@ -22,7 +22,7 @@ import java.util.Locale;
  */
 public final class VillagerLabels {
 
-    private static final int PLAIN = 0xFFE0E0E0, MATCH = 0xFF7CFC7C, DIM = 0xFFA0A0A0, GOLD = 0xFFF2A93B;
+    private static final int PLAIN = 0xFFE0E0E0, MATCH = StorageOutlines.EMERALD, DIM = 0xFFA0A0A0, GOLD = 0xFFF2A93B;
 
     private VillagerLabels() {}
 
@@ -60,23 +60,6 @@ public final class VillagerLabels {
             if (sx < -50 || sx > width + 50 || sy < -20 || sy > height + 20) continue;
             placed.add(new Placed(v, sx, sy, distance));
         }
-        for (Storage.Chest c : Storage.all()) {
-            Vec3 top = new Vec3(c.x + 0.5, c.y + 1.2, c.z + 0.5);
-            double distance = top.distanceTo(camera.position());
-            if (distance > Math.min(12, settings.labelRange)) continue;
-            Vec3 rel = top.subtract(camera.position());
-            double depth = rel.dot(forward);
-            if (depth < 0.3) continue;
-            double sx = width / 2.0 + rel.dot(right) * focal / depth;
-            double sy = height / 2.0 - rel.dot(up) * focal / depth;
-            Component text = Component.translatable("villager-trade-finder.label.storage")
-                    .append(": ").append(c.only.isEmpty() ? Component.translatable("villager-trade-finder.label.storage-any") : Component.literal(c.onlyText()));
-            int w = mc.font.width(text);
-            int x = (int) sx - w / 2, y = (int) sy - 10;
-            g.fill(x - 2, y - 1, x + w + 2, y + 9, 0x90000000);
-            g.text(mc.font, text, x, y, 0xFFC8A2FF);
-        }
-
         // Far ones first so near labels sit on top.
         placed.sort(Comparator.comparingDouble(Placed::distance).reversed());
         for (Placed p : placed) draw(g, mc.font, p);
@@ -107,7 +90,7 @@ public final class VillagerLabels {
         int x = Math.clamp((int) p.x() - w / 2, 4, Math.max(4, screenWidth - w - 4)), y = Math.max(4, (int) p.y() - lines.size() * 10);
         g.fill(x - 3, y - 2, x + w + 3, y + lines.size() * 10, match ? 0xA0103010 : 0x90000000);
         if (match) {
-            g.outline(x - 4, y - 3, w + 8, lines.size() * 10 + 4, 0xFF7CFC7C);
+            g.outline(x - 4, y - 3, w + 8, lines.size() * 10 + 4, MATCH);
         }
         for (int i = 0; i < lines.size(); i++) {
             int colour = i == 0 ? (match ? MATCH : GOLD) : (v.tradesKnown() ? PLAIN : DIM);

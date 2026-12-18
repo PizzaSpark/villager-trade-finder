@@ -9,6 +9,7 @@
     "modmenu.summaryTranslation.villager-trade-finder": "Finds, rerolls and levels up villager trades for you, and remembers who sells what.",
     "villager-trade-finder.actionbar.status.select-manual": "Right-click the villager, then its workstation",
     "villager-trade-finder.break.axe.breaking": "Stopped: every tool that fits is nearly broken. Repair one or bring another.",
+    "villager-trade-finder.chat.other-automation": "%s is already doing something; stop it first.",
     "villager-trade-finder.chat.pick.by-hand": "Right-click the villager, then its workstation.",
     "villager-trade-finder.chat.pick.done": "Chosen: %s at its %s. Ready to search.",
     "villager-trade-finder.chat.pick.got-lectern": "Got the lectern.",

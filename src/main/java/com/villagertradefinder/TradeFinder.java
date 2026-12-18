@@ -161,6 +161,7 @@ public final class TradeFinder {
             return 0;
         }
         if (com.villagertradefinder.hall.Leveler.isRunning()) com.villagertradefinder.hall.Leveler.stop(null);
+        if (!AutomationLock.claim()) return 0;
         criteria = newCriteria;
         rerolls = 0;
         history.clear();
@@ -179,6 +180,7 @@ public final class TradeFinder {
     /** Stops quietly. */
     public static void halt() {
         step = Step.OFF;
+        if (!com.villagertradefinder.hall.Leveler.isRunning()) AutomationLock.release();
         pausedFrom = null;
         pausedByPlayer = false;
         pauseReason = null;
@@ -365,6 +367,10 @@ public final class TradeFinder {
         }
         if (villager.isRemoved()) {
             halt("villager-trade-finder.stop.villager-gone");
+            return;
+        }
+        if (!AutomationLock.held()) {
+            halt("villager-trade-finder.chat.stopped");
             return;
         }
         if (!safetyChecks(mc, player)) return;

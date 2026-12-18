@@ -196,6 +196,10 @@ final class HallTests {
         ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf level librarian until mending"));
         ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf level start"));
         ctx.waitFor(mc -> com.villagertradefinder.hall.Leveler.state == com.villagertradefinder.hall.Leveler.State.WAIT, 20 * 60);
+        if (!ctx.computeOnClient(mc -> "villager-trade-finder".equals(
+                net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("pizzaspark:automation")))) {
+            throw new AssertionError("Leveling runs without holding the shared automation lock");
+        }
         server.runCommand("effect give @a minecraft:hunger 20 120 true");
         ctx.waitFor(mc -> mc.player.getFoodData().getFoodLevel() < 14, 20 * 20);
         server.runCommand("effect clear @a");
@@ -276,6 +280,19 @@ final class HallTests {
         setDanger(ctx, "PAUSE");
         server.runCommand("difficulty peaceful");
         ctx.waitTicks(10);
+
+        // The shared lock: released after stopping, and while another of our mods holds it, nothing starts.
+        var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+        if (ctx.computeOnClient(mc -> share.get("pizzaspark:automation")) != null) {
+            throw new AssertionError("Automation lock not released after stopping");
+        }
+        ctx.runOnClient(mc -> share.put("pizzaspark:automation", "some-other-mod"));
+        ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf level start"));
+        ctx.waitTicks(10);
+        TradeFinderGameTest.shot(ctx, "hall-15-lock-refused");
+        boolean started = ctx.computeOnClient(mc -> com.villagertradefinder.hall.Leveler.isRunning());
+        ctx.runOnClient(mc -> share.remove("pizzaspark:automation"));
+        if (started) throw new AssertionError("Leveling started while another mod held the automation lock");
     }
 
     static KnownVillager fletcher() {

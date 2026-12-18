@@ -44,7 +44,7 @@ of rerolls, profiles, safety stops, and Mod Menu support.
 
 ## How to use
 
-`I` choose the villager whose workstation you look at · `C` open the screen · `O` start/stop ·
+`I` choose the villager whose workstation you look at · `C` open the screen · `U` start/stop ·
 `J` pause · `K` mark a storage chest.
 
 - **Reroll**: look at the workstation, press `I`, then pick enchantments with `C` (librarians)

@@ -140,6 +140,7 @@ public final class Leveler {
             return 0;
         }
         if (TradeFinder.isRunning()) TradeFinder.halt();
+        if (!com.villagertradefinder.AutomationLock.claim()) return 0;
         tradesDone = 0;
         villagersDone = 0;
         paused = false;
@@ -156,6 +157,7 @@ public final class Leveler {
         if (mc.player != null && mc.gui.screen() != null && mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer();
         state = State.OFF;
         current = null;
+        if (!TradeFinder.isRunning()) com.villagertradefinder.AutomationLock.release();
         Movement.stop();
         RotationTools.clear();
         Upkeep.release();
@@ -182,6 +184,10 @@ public final class Leveler {
         }
         if (TradeFinder.isRunning()) {
             stop("villager-trade-finder.level.stopped-for-finder");
+            return;
+        }
+        if (!com.villagertradefinder.AutomationLock.held()) {
+            stop("villager-trade-finder.level.stopped");
             return;
         }
         if (paused) {

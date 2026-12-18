@@ -54,7 +54,7 @@ trading with them, fetching materials from chests you mark.
 ## Usage
 
 Keys (change them in Controls): `I` choose the villager whose workstation you look at,
-`C` open the screen, `O` start/stop, `J` pause, `K` mark a storage chest.
+`C` open the screen, `U` start/stop, `J` pause, `K` mark a storage chest.
 
 **Reroll**: put the villager in a small space next to its workstation, carry spare
 workstations and a tool. Look at the workstation, press `I`, then press `C` and pick
