@@ -1,0 +1,97 @@
+{
+  "slug": "villager-trade-finder",
+  "title": "Villager Trade Finder",
+  "summary": "Remembers every villager's trades, rerolls any villager for the trade you want, and levels villagers up for you.",
+  "categories": [
+    "utility",
+    "economy"
+  ],
+  "additional_categories": [],
+  "license": "MIT",
+  "client_side": "required",
+  "server_side": "unsupported",
+  "environment": "client_only",
+  "source_url": "https://github.com/PizzaSpark/villager-trade-finder",
+  "issues_url": "https://github.com/PizzaSpark/villager-trade-finder/issues",
+  "icon": {
+    "file": "src/main/resources/assets/villager-trade-finder/icon.png",
+    "upload": true
+  },
+  "release": {
+    "channel": "beta",
+    "loaders": [
+      "fabric"
+    ],
+    "dependencies": {
+      "fabric-api": "required",
+      "modmenu": "optional"
+    }
+  },
+  "disclosures": {
+    "ai_content": [
+      "code"
+    ]
+  },
+  "gallery": [
+    {
+      "file": "gallery/1-trade-found.png",
+      "title": "Trade found",
+      "description": "The librarian sells the book you picked, and the mod locked the trade in."
+    },
+    {
+      "file": "gallery/2-enchantments.png",
+      "title": "Pick enchantments",
+      "description": "Every enchantment with the items it goes on, a minimum level and a maximum price."
+    },
+    {
+      "file": "gallery/3-search-by-item.png",
+      "title": "Search by item",
+      "description": "Type \"pick\" to see everything for a pickaxe."
+    },
+    {
+      "file": "gallery/4-server-enchantments.png",
+      "title": "Server enchantments",
+      "description": "Plugin enchantments are learned from the book's text, or added by name."
+    },
+    {
+      "file": "gallery/5-settings.png",
+      "title": "Settings",
+      "description": "Wait between steps, reroll limit, lectern pickup, turning speed and safety stops."
+    },
+    {
+      "file": "gallery/6-profiles.png",
+      "title": "Profiles",
+      "description": "Save sets of enchantments, load one automatically on a server, share with Copy and Paste."
+    },
+    {
+      "file": "gallery/7-history.png",
+      "title": "History",
+      "description": "Every reroll and what the librarian offered."
+    },
+    {
+      "file": "gallery/8-mod-menu.png",
+      "title": "Mod Menu",
+      "description": "Configure it from Mod Menu."
+    },
+    {
+      "file": "gallery/9-villager-labels.png",
+      "title": "Villager labels",
+      "description": "Every villager's job, level and trades over its head."
+    },
+    {
+      "file": "gallery/10-villagers-tab.png",
+      "title": "Find a trade",
+      "description": "Search a trade or job; matching villagers light up green."
+    },
+    {
+      "file": "gallery/11-leveling.png",
+      "title": "Leveling villagers up",
+      "description": "Trades for XP until the villager offers the trade you want."
+    },
+    {
+      "file": "gallery/12-storage.png",
+      "title": "Storage chests",
+      "description": "Mark chests for the bot, and limit each to the items you choose."
+    }
+  ]
+}

@@ -25,7 +25,7 @@ For later releases: bump `mod_version`, build, add `versions/<version>.md`, uplo
 
 ## 3. Icon
 
-See the icon note in the Disclosures section first.
+`src/main/resources/assets/<mod-id>/icon.png` (512×512). Uploaded by the publisher.
 
 ## 4. Gallery
 
@@ -66,8 +66,8 @@ Based on Modrinth's Content Rules and its Content Disclosures help article (as s
 | Disclosure | Applies? | Why |
 | --- | --- | --- |
 | AI-generated code | **Yes** | Most of the mod's code was written with Claude (an AI assistant). |
-| AI-generated text | **Yes, if you use these files as-is** | `description.md` and the changelog were drafted by Claude. Rewrite them yourself and this no longer applies. |
-| AI-generated assets | **Yes, for the current icon** | The icon is a placeholder drawn by a script Claude wrote. Replace it with your own and this becomes No. The gallery is real in-game screenshots. |
+| AI-generated text | No | Your decision (2026-12-18): disclose AI-generated code only. |
+| AI-generated assets | No | Your decision (2026-12-18): disclose AI-generated code only, and the icon (from `art/make_icon.py`) is used on Modrinth. |
 | AI functionality | No | Nothing uses AI while running. |
 | Contains Advertisements | No | |
 | Contains Paid Features | No | |
@@ -81,12 +81,7 @@ movement hacks (flight, speed, teleporting) and duplication. This mod's walking 
 walking, and the old "teleport to villager" option has been removed for this reason. The
 description says plainly what the mod does on its own and warns that some servers forbid it.
 
-**Icon note:** the current `icon.png` is a **placeholder** drawn by `art/make_icon.py`, a script
-Claude wrote. Modrinth rule 6.2 bans icons "created or derived from generative AI output", and that
-includes this one, so it can't be the project icon. Draw your own 32×32 pixel-art icon (any pixel
-editor, e.g. Aseprite or Pixilart), save it scaled up (512×512) as
-`src/main/resources/assets/villager-trade-finder/icon.png`, and use it for Modrinth too. Then
-"AI-generated assets" no longer applies.
+**Icon note:** the icon is the 32×32 pixel art from `art/make_icon.py`, saved at 512×512 as the mod's `icon.png`. It's used on Modrinth too (your decision, 2026-12-18). `.\modrinth.ps1 sync --apply` uploads it. The gallery images are real in-game screenshots.
 
 ## 8. Submit for review
 
