@@ -17,7 +17,7 @@ game test in gallery mode (see "Regenerating" below), so they're real in-game sc
 | Version title | `Villager Trade Finder 0.2.0` |
 | Release channel | Beta (first public release; switch to Release once people have used it) |
 | Loaders | Fabric |
-| Game versions | 26.4.1 |
+| Game versions | 26.4, 26.4.1 |
 | Changelog | paste [`versions/0.2.0.md`](versions/0.2.0.md) |
 | Dependencies | **Fabric API**: required. **Mod Menu**: optional. **Baritone**: optional (not on Modrinth; leave it out) |
 
