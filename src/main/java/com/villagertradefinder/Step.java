@@ -9,12 +9,12 @@ public enum Step {
     TALK,
     /** Trades asked for; waiting for the server to send the list. */
     LISTEN,
-    BREAK_LECTERN,
+    BREAK_STATION,
     /** Getting the dropped lectern back into the inventory. */
     FETCH,
     /** Walking back to the spot the search began from. */
     WALK_BACK,
-    PLACE_LECTERN,
+    PLACE_STATION,
     /** Buying the found book once so the librarian keeps offering it. */
     BUY,
     PAUSED

@@ -1,52 +1,55 @@
 # Villager Trade Finder
 
-Stop rerolling librarians by hand. Pick the enchanted books you want, look at a librarian's
-lectern and press start. The mod breaks and replaces the lectern, checks the librarian's new
-trades each time, and stops the moment one matches.
+Everything for villager trading, in one client-side mod. It **remembers every villager** and
+what it sells, **rerolls any villager** until it offers the trade you want, and **levels
+villagers up** by trading with them, fetching materials from chests you mark.
 
 ## What it does on its own
 
-This mod plays for you while a search runs. Be clear about that before using it on a server:
+Rerolling and leveling play for you while they run. Be clear about that before using them on
+a server:
 
-- **Talks to the librarian** to read its trades (the trade screen closes straight away).
-- **Breaks the lectern** with the axe in your hand and **places it back** from your inventory.
-- **Walks** a few blocks to pick up a lectern that rolled out of reach, then walks back.
-  This is normal walking (sneaking, so it can't fall off an edge): no teleporting, no speed or flying.
-  With Baritone installed you can let Baritone do the walking instead.
-- **Buys the trade once** when found, if you turn on "Lock in the trade", so the librarian keeps it.
+- **Talks to villagers** to read their trades and **trades with them** (when leveling up, or
+  once to lock in a found trade).
+- **Breaks a villager's workstation** with the best tool you carry and **places it back** from
+  your inventory.
+- **Walks** to dropped workstations, to villagers, to your marked storage chests (opening them
+  to take materials and put away what it bought) and to a nearby bed at night. This is normal
+  walking: no teleporting, no speed or flying. With Baritone installed you can let Baritone walk.
+- **Eats** your food when hungry, **sleeps** in a bed at night, and reacts to hostile mobs
+  (pause, walk away, warn or stop: your choice).
 
-**Some servers don't allow automation like this. Check the server's rules first.**
+Nothing runs until you start it. **Some servers don't allow automation like this. Check the
+server's rules first.** Labels, memory and the Villagers tab are not automation and are always safe.
 
 ## Features
 
-- **Pick what you want**: search by name or by item ("pick" shows everything for a pickaxe),
-  filter by Selected, ★ Recommended, Weapons, Tools, Armor, Bows or Server. Each enchantment
-  shows the items it goes on and its emerald price range. Set a minimum level and a maximum price.
-- **Server enchantments**: datapack enchantments are listed by themselves. Plugin enchantments
-  that only exist as text on the book (like "Lifesteal III") are learned the first time a
-  librarian offers one, or you can add them by name.
-- **No lost lecterns**: counts your lecterns, fetches ones that roll away, and tells you if one
-  lands somewhere you can't reach.
-- **Safety stops**: before your axe breaks, when you take damage, when you get hungry, after a
-  set number of rerolls, when you run out of lecterns, or if the librarian was already traded
-  with. Can pause while another player is nearby.
-- **Looks human**: smooth head turning with an adjustable speed, and a wait between steps.
-- **Status panel** while searching: rerolls, time, rerolls per minute, lecterns left and the
-  latest books. A sound and a pop-up when the trade is found, and a History tab with every reroll.
-- **Profiles**: save sets of enchantments, load one automatically on a given server, and share
-  them as text with Copy and Paste.
-- Changes are drafts until you press **Save**. Works with **Mod Menu**.
+**Villager memory.** Every villager with a job is remembered per world and server: where it
+is, its level and its trades. Labels over villagers show their job, level and trades. The
+**Villagers tab** finds a trade in a big trading hall: type "tripwire hook" and the right
+villagers light up green.
+
+**Reroll any job.** Lecterns, fletching tables, composters, cauldrons and modded workstations
+all work. Librarians get the full enchantment picker (search, filters, minimum level, maximum
+price, datapack and plugin enchantments); any other trade by name with `/tf want <item>`.
+Uses the best tool from your inventory and never breaks one.
+
+**Level up villagers.** Set goals in order, e.g. fletchers until tripwire hooks, then
+leatherworkers until saddles. It trades for the most XP, waits for level-ups, marks villagers
+that can no longer offer what you want and moves on, comes back after restocks, and keeps
+storage tidy. Chests can be limited to certain items.
+
+Also: smooth head turning and walking, a status panel, sound and pop-up when found, a history
+of rerolls, profiles, safety stops, and Mod Menu support.
 
 ## How to use
 
-1. Put the librarian in a small space next to its lectern. Keep the side of the lectern you
-   stand on open, so dropped lecterns can be picked up. Hold an axe and carry spare lecterns.
-2. Look at the lectern and press `I` (or `/tradefinder select`).
-3. Press `C`, tick the enchantments you want and press **Start search**. `O` starts and stops,
-   `J` pauses.
+`I` choose the villager whose workstation you look at · `C` open the screen · `O` start/stop ·
+`J` pause · `K` mark a storage chest.
 
-Commands: `/tradefinder` (or `/tf`) `select`, `search`, `search <enchantment> [level] [maxPrice]`,
-`pause`, `stop`, `config`.
+- **Reroll**: look at the workstation, press `I`, then pick enchantments with `C` (librarians)
+  or use `/tf want <item>`.
+- **Level up**: mark chests with `K`, `/tf level fletcher until tripwire hook`, `/tf level start`.
 
 ## Requirements
 

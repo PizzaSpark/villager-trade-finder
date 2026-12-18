@@ -27,6 +27,19 @@ public final class StatusHud {
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gui.hud.isHidden() || !TradeFinderConfig.get().settings.showHud) return;
+        if (com.villagertradefinder.hall.Leveler.isRunning()) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("villager-trade-finder.hud.leveling").withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(com.villagertradefinder.hall.Leveler.status.copy().withStyle(ChatFormatting.WHITE)));
+            lines.add(Component.translatable("villager-trade-finder.hud.leveling-stats",
+                    com.villagertradefinder.hall.Leveler.villagersDone, com.villagertradefinder.hall.Leveler.tradesDone).withStyle(ChatFormatting.GRAY));
+            for (var goal : com.villagertradefinder.hall.Leveler.goals) lines.add(goal.describe().copy().withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("villager-trade-finder.hud.keys",
+                    TradeFinderClient.startStopKeyName(), TradeFinderClient.pauseKeyName()).withStyle(ChatFormatting.DARK_GRAY));
+            draw(g, mc, lines, false);
+            return;
+        }
         boolean running = TradeFinder.isRunning();
         boolean showFound = !running && TradeFinder.lastFound != null
                 && System.currentTimeMillis() - TradeFinder.lastFoundMillis < FOUND_SHOW_MILLIS;
@@ -47,7 +60,7 @@ public final class StatusHud {
             String time = String.format("%d:%02d", seconds / 60, seconds % 60);
             double perMinute = seconds > 5 ? TradeFinder.rerolls * 60.0 / seconds : 0;
             lines.add(Component.translatable("villager-trade-finder.hud.stats", TradeFinder.rerolls, time,
-                    String.format("%.1f", perMinute), TradeFinder.countLecterns(mc.player)).withStyle(ChatFormatting.GRAY));
+                    String.format("%.1f", perMinute), TradeFinder.countWorkstations(mc.player)).withStyle(ChatFormatting.GRAY));
 
             Iterator<TradeFinder.Roll> rolls = TradeFinder.history.iterator();
             for (int i = 0; i < 3 && rolls.hasNext(); i++) {
@@ -62,6 +75,11 @@ public final class StatusHud {
                     TradeFinderClient.startStopKeyName(), TradeFinderClient.pauseKeyName()).withStyle(ChatFormatting.DARK_GRAY));
         }
 
+        draw(g, mc, lines, showFound);
+    }
+
+    private static void draw(GuiGraphicsExtractor g, Minecraft mc, List<Component> lines, boolean showFound) {
+        Font font = mc.font;
         int width = 0;
         for (Component line : lines) width = Math.max(width, font.width(line));
         width = Math.min(width, mc.getWindow().getGuiScaledWidth() / 2);

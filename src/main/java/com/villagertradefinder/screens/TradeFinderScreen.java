@@ -3,6 +3,8 @@ package com.villagertradefinder.screens;
 import com.villagertradefinder.TradeFinder;
 import com.villagertradefinder.TradeFinderClient;
 import com.villagertradefinder.compat.BaritoneCompat;
+import com.villagertradefinder.hall.KnownVillager;
+import com.villagertradefinder.hall.VillagerMemory;
 import com.villagertradefinder.config.CustomEnchant;
 import com.villagertradefinder.config.Profiles;
 import com.villagertradefinder.config.Settings;
@@ -37,7 +39,7 @@ import java.util.Set;
  */
 public class TradeFinderScreen extends Screen {
 
-    private enum Tab { ENCHANTMENTS, SETTINGS, PROFILES, HISTORY }
+    private enum Tab { ENCHANTMENTS, VILLAGERS, SETTINGS, PROFILES, HISTORY }
 
     private enum Filter {
         ALL, SELECTED, RECOMMENDED, WEAPONS, TOOLS, ARMOR, BOWS, SERVER;
@@ -98,6 +100,10 @@ public class TradeFinderScreen extends Screen {
     // History tab
     private TextList historyList;
 
+    // Villagers tab
+    private TextList villagerList;
+    private TextList tradeList;
+
     public TradeFinderScreen(Screen parent) {
         super(Component.translatable("villager-trade-finder.ui.screen.title"));
         this.parent = parent;
@@ -157,12 +163,15 @@ public class TradeFinderScreen extends Screen {
         settingsList = null;
         profileList = null;
         historyList = null;
+        villagerList = null;
+        tradeList = null;
         addCustomButton = null;
         switch (tab) {
             case ENCHANTMENTS -> addEnchantmentsTab();
             case SETTINGS -> addSettingsTab();
             case PROFILES -> addProfilesTab();
             case HISTORY -> addHistoryTab();
+            case VILLAGERS -> addVillagersTab();
         }
         addFooter();
     }
@@ -390,6 +399,21 @@ public class TradeFinderScreen extends Screen {
         l.toggle("toast", s.toastOnFound, v -> s.toastOnFound = v, () -> true, () -> s.toastOnFound);
         l.toggle("hud", s.showHud, v -> s.showHud = v, () -> true, () -> s.showHud);
 
+        l.header("villagers");
+        l.toggle("labels", s.showVillagerLabels, v -> s.showVillagerLabels = v, () -> true, () -> s.showVillagerLabels);
+        l.slider("label-range", 8, 64, () -> s.labelRange, v -> s.labelRange = v,
+                v -> Component.translatable("villager-trade-finder.ui.value.blocks", v), () -> s.showVillagerLabels);
+
+        l.header("leveling");
+        l.toggle("store-bought", s.storeBought, v -> s.storeBought = v, () -> true, () -> s.storeBought);
+        l.toggle("eat", s.eatWhenHungry, v -> s.eatWhenHungry = v, () -> true, () -> s.eatWhenHungry);
+        l.toggle("sleep", s.sleepAtNight, v -> s.sleepAtNight = v, () -> true, () -> s.sleepAtNight);
+        String[] dangers = { "PAUSE", "RETREAT", "WARN", "STOP" };
+        l.slider("danger", 0, 3, () -> Math.max(0, java.util.Arrays.asList(dangers).indexOf(s.dangerResponse)), v -> s.dangerResponse = dangers[v],
+                v -> Component.translatable("villager-trade-finder.ui.value.danger." + dangers[v].toLowerCase(Locale.ROOT)), () -> true);
+        l.slider("danger-radius", 4, 24, () -> s.dangerRadius, v -> s.dangerRadius = v,
+                v -> Component.translatable("villager-trade-finder.ui.value.blocks", v), () -> true);
+
         l.header("general");
         l.toggle("auto-save", s.autoSaveOnClose, v -> s.autoSaveOnClose = v, () -> true, () -> s.autoSaveOnClose);
 
@@ -599,6 +623,142 @@ public class TradeFinderScreen extends Screen {
         profileMessage = loadedMessage(Component.translatable("villager-trade-finder.ui.profiles.msg.pasted"), missing);
     }
 
+    // ---------------------------------------------------------------- villagers tab
+
+    private void addVillagersTab() {
+        int top = TOP_BAR + 6;
+        int buttonsWidth = 64 + 4 + 64 + 4 + 64 + 4 + 64;
+        EditBox find = new EditBox(this.font, MARGIN, top, this.width - MARGIN * 2 - buttonsWidth - 4, 18,
+                Component.translatable("villager-trade-finder.ui.villagers.search"));
+        find.setHint(Component.translatable("villager-trade-finder.ui.villagers.search.hint").withStyle(EditBox.SEARCH_HINT_STYLE));
+        find.setMaxLength(60);
+        find.setValue(VillagerMemory.highlight);
+        addRenderableWidget(find);
+
+        int bx = this.width - MARGIN - buttonsWidth;
+        Button forget = Button.builder(Component.translatable("villager-trade-finder.ui.villagers.forget"), b -> {
+                    if (VillagerMemory.picked != null) {
+                        VillagerMemory.forget(VillagerMemory.picked);
+                        VillagerMemory.save();
+                        fillVillagerList();
+                    }
+                })
+                .bounds(bx, top - 1, 64, 20)
+                .tooltip(Tooltip.create(Component.translatable("villager-trade-finder.ui.villagers.forget.tooltip")))
+                .build();
+        addRenderableWidget(forget);
+        addRenderableWidget(Button.builder(Component.translatable("villager-trade-finder.ui.villagers.clear"), b -> {
+                    VillagerMemory.highlight = "";
+                    VillagerMemory.picked = null;
+                    rebuildWidgets();
+                })
+                .bounds(bx + 68, top - 1, 64, 20)
+                .tooltip(Tooltip.create(Component.translatable("villager-trade-finder.ui.villagers.clear.tooltip")))
+                .build());
+        Button reroll = Button.builder(Component.translatable("villager-trade-finder.ui.villagers.reroll"), b -> {
+                    if (TradeFinder.startForTrade(VillagerMemory.highlight, 64) > 0) onClose();
+                })
+                .bounds(bx + 136, top - 1, 64, 20)
+                .tooltip(Tooltip.create(Component.translatable("villager-trade-finder.ui.villagers.reroll.tooltip")))
+                .build();
+        reroll.active = !VillagerMemory.highlight.isBlank() && TradeFinder.villager != null && !TradeFinder.isRunning();
+        addRenderableWidget(reroll);
+        Button level = Button.builder(Component.translatable(com.villagertradefinder.hall.Leveler.isRunning()
+                        ? "villager-trade-finder.ui.villagers.level-stop" : "villager-trade-finder.ui.villagers.level"), b -> {
+                    if (com.villagertradefinder.hall.Leveler.isRunning()) {
+                        com.villagertradefinder.hall.Leveler.stop("villager-trade-finder.level.stopped");
+                        rebuildWidgets();
+                        return;
+                    }
+                    KnownVillager picked = VillagerMemory.picked == null ? null : VillagerMemory.get(VillagerMemory.picked);
+                    if (picked == null) return;
+                    com.villagertradefinder.hall.Leveler.addGoal(picked.profession, VillagerMemory.highlight);
+                    if (com.villagertradefinder.hall.Leveler.start() > 0) onClose();
+                })
+                .bounds(bx + 204, top - 1, 64, 20)
+                .tooltip(Tooltip.create(Component.translatable("villager-trade-finder.ui.villagers.level.tooltip")))
+                .build();
+        addRenderableWidget(level);
+        find.setResponder(value -> {
+            VillagerMemory.highlight = value;
+            reroll.active = !value.isBlank() && TradeFinder.villager != null && !TradeFinder.isRunning();
+            fillVillagerList();
+        });
+
+        int listTop = top + 24;
+        int listHeight = this.height - FOOTER - listTop - 2;
+        int leftWidth = (this.width - MARGIN * 2) * 11 / 20;
+        villagerList = new TextList(this.minecraft, leftWidth, listHeight, listTop, 12, true);
+        villagerList.setX(MARGIN);
+        villagerList.onSelect(line -> {
+            VillagerMemory.picked = line.key;
+            fillTradeList();
+        });
+        tradeList = new TextList(this.minecraft, this.width - MARGIN * 2 - leftWidth - 6, listHeight, listTop, 12, false);
+        tradeList.setX(MARGIN + leftWidth + 6);
+        addRenderableWidget(villagerList);
+        addRenderableWidget(tradeList);
+        fillVillagerList();
+    }
+
+    private void fillVillagerList() {
+        if (villagerList == null) return;
+        villagerList.clear();
+        String query = VillagerMemory.highlight.trim().toLowerCase(Locale.ROOT);
+        var me = this.minecraft.player;
+        List<KnownVillager> shown = new ArrayList<>();
+        for (KnownVillager v : VillagerMemory.all()) {
+            if (query.isEmpty() || VillagerMemory.matchesHighlight(v)) shown.add(v);
+        }
+        shown.sort(Comparator.comparingDouble(v -> me == null ? 0 : me.distanceToSqr(v.x + 0.5, v.y, v.z + 0.5)));
+        for (KnownVillager v : shown) {
+            MutableComponent left = Component.literal(VillagerMemory.professionName(v)).withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.translatable("merchant.level." + Math.clamp(v.level, 1, 5)).withStyle(ChatFormatting.GRAY));
+            KnownVillager.Trade hit = query.isEmpty() ? null : v.tradeMentioning(query);
+            if (v.note != null) left.append(Component.literal("  " + v.note).withStyle(ChatFormatting.AQUA));
+            if (hit != null) {
+                left.append(Component.literal("  " + hit.text()).withStyle(ChatFormatting.GREEN));
+            } else if (!v.tradesKnown()) {
+                left.append(Component.literal("  ").append(Component.translatable("villager-trade-finder.label.trades-unknown"))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+            Component right = me == null ? null
+                    : Component.translatable("villager-trade-finder.ui.villagers.distance",
+                            (int) Math.sqrt(me.distanceToSqr(v.x + 0.5, v.y, v.z + 0.5)));
+            TextList.Line line = villagerList.add(v.id, left, right);
+            if (v.id.equals(VillagerMemory.picked)) villagerList.setSelected(line);
+        }
+        fillTradeList();
+    }
+
+    private void fillTradeList() {
+        if (tradeList == null) return;
+        tradeList.clear();
+        KnownVillager v = VillagerMemory.picked == null ? null : VillagerMemory.get(VillagerMemory.picked);
+        if (v == null) {
+            tradeList.add("hint", Component.translatable(VillagerMemory.all().isEmpty()
+                    ? "villager-trade-finder.ui.villagers.none" : "villager-trade-finder.ui.villagers.pick").withStyle(ChatFormatting.GRAY), null);
+            return;
+        }
+        tradeList.add("where", Component.translatable("villager-trade-finder.ui.villagers.where", v.x, v.y, v.z)
+                .withStyle(ChatFormatting.GRAY), null);
+        if (v.note != null) tradeList.add("note", Component.literal(v.note).withStyle(ChatFormatting.AQUA), null);
+        if (!v.tradesKnown()) {
+            tradeList.add("unknown", Component.translatable("villager-trade-finder.ui.villagers.open-to-learn")
+                    .withStyle(ChatFormatting.DARK_GRAY), null);
+            return;
+        }
+        String query = VillagerMemory.highlight.trim().toLowerCase(Locale.ROOT);
+        int i = 0;
+        for (KnownVillager.Trade t : v.trades) {
+            ChatFormatting colour = t.outOfStock() ? ChatFormatting.DARK_GRAY
+                    : !query.isEmpty() && t.mentions(query) ? ChatFormatting.GREEN : ChatFormatting.WHITE;
+            tradeList.add("t" + i++, Component.literal(t.text()).withStyle(colour),
+                    Component.literal(t.uses() + "/" + t.maxUses()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
     // ---------------------------------------------------------------- history tab
 
     private void addHistoryTab() {
@@ -671,6 +831,7 @@ public class TradeFinderScreen extends Screen {
             case ENCHANTMENTS -> drawEnchantmentsTab(g);
             case PROFILES -> drawProfilesTab(g);
             case HISTORY -> drawHistoryTab(g);
+            case VILLAGERS -> { }
             case SETTINGS -> {
                 if (settingsList != null) settingsScroll = settingsList.scrollAmount();
             }

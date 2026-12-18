@@ -1,49 +1,71 @@
 # Villager Trade Finder
 
-Rerolls a librarian for you until it sells the enchanted book you want. It breaks
-and replaces the librarian's lectern, checks the new trades each time, and stops
-when one matches.
+Everything for villager trading. Remembers every villager you meet and what it sells,
+rerolls any villager until it offers the trade you want, and levels villagers up by
+trading with them, fetching materials from chests you mark.
 
 ## Features
 
-- **Pick what you want**: search by name or by item ("pick" shows everything for
-  a pickaxe). You can filter by Selected, ★ Recommended, Weapons, Tools, Armor, Bows or
-  Server. Every enchantment shows the items it goes on and its emerald price range.
-  Set a minimum level and a maximum price for each.
-- **Server enchantments**: datapack enchantments show up by themselves. Plugin
-  enchantments that only exist as text on the book (like "Lifesteal III") are
-  learned the first time a librarian offers one. You can also add them by name
-  from the search box.
-- **No lost lecterns**: counts your lecterns, and if a broken lectern rolls out of
-  reach, walks over (sneaking, so it can't fall off an edge), picks it up and
-  walks back. Uses Baritone for this if Baritone is installed and you turn it on.
-- **Lock it in**: can buy the trade once as soon as it's found, so the librarian
-  keeps it.
-- **Safety stops**: before the axe breaks, when you take damage, when you get
-  hungry, after a set number of rerolls, or when you run out of lecterns. Can
-  pause while another player is nearby. Stops and explains why if the librarian
-  was already traded with.
-- **Looks human**: smooth head turning with an adjustable speed and wait time
-  between steps.
-- **Status panel** while searching shows rerolls, time, rerolls per minute,
-  lecterns left and the latest books. A sound and a pop-up play when the trade
-  is found, and a **History** tab lists every reroll.
-- **Profiles**: save sets of enchantments, load one automatically on a given
-  server, and share them as text with Copy and Paste.
-- Changes are drafts until you press **Save**. Closing with unsaved changes asks
-  first, unless "Save automatically when closing" is on.
+### Villager memory and labels
+- **Remembers every villager** with a job: where it is, its level, and its trades
+  (learned the first time anyone opens its trade screen). Saved per world and server.
+- **Labels over villagers** you can see: job, level and, close up, all their trades.
+- **Villagers tab**: type a trade or job ("tripwire hook", "mending", "fletcher") and
+  matching villagers light up green in the world and in the list, nearest first, with
+  distance and coordinates. No more opening every villager in a big trading hall.
+
+### Rerolling (any job)
+- Works with **every job and workstation**: lecterns, fletching tables, composters,
+  cauldrons, and modded ones too (it asks the game which block is whose job site).
+- **Librarians**: pick enchanted books by name or by item ("pick" shows everything for a
+  pickaxe), filter by Selected, ★ Recommended, Weapons, Tools, Armor, Bows or Server, set a
+  minimum level and maximum price. Datapack and plugin enchantments are supported.
+- **Any other trade**: `/tf want <item>` or **Reroll** on the Villagers tab rerolls until a
+  trade mentions what you typed (only a villager's first-level trades can be rerolled).
+- **No lost workstations**: fetches ones that roll away, by walking or Baritone.
+- **Best tool automatically**: uses the fastest fitting tool from your whole inventory and
+  switches to another before one breaks.
+- **Lock it in**: trades once as soon as it's found, so the villager keeps the trade.
+
+### Leveling villagers up (automation)
+- **Goals in order**: `/tf level fletcher until tripwire hook`, then
+  `/tf level leatherworker until saddle` (saddles last), then `/tf level start`. Or pick a
+  villager on the Villagers tab, type what you want and press **Level up**.
+- Trades with each villager of that job, nearest first, choosing the trades that give the
+  most villager XP that you can pay for, and lets it level up between trades.
+- **When it gets the trade**, it notes it ("Has: 8 Tripwire Hook → 1 Emerald") and moves on.
+  **When it can't** any more (e.g. a master fletcher without tripwire hooks), it marks the
+  villager ("No tripwire hook") and moves on to the next.
+- **Storage chests**: look at a chest and press `K` to mark it. `/tf storage only stick, flint`
+  limits a chest to some items; others take anything. The bot walks there to fetch materials
+  and to put away what it bought, remembering what each chest held.
+- **Out of stock**: moves on to other villagers and comes back after a restock.
+- **Looks after you**: eats when hungry, sleeps in a nearby bed at night, and pauses, walks
+  away, warns or stops when a hostile mob comes close or you get hurt (your choice).
+
+### Everywhere
+- **Looks human**: smooth head turning and smooth walking turns, with a wait between steps.
+- **Status panel** while working, a sound and pop-up when a trade is found, and a History tab.
+- **Safety stops** for damage, hunger, a reroll limit, running out of workstations, and
+  villagers that were already traded with. Can pause while another player is nearby.
+- **Profiles** of enchantment picks, auto-loaded per server, shareable as text.
+- Works with **Mod Menu**.
 
 ## Usage
 
-1. Put the villager in a small space next to its lectern. Have an axe in your hand
-   and lecterns in your inventory.
-2. Look at the lectern and press `I` (or run `/tradefinder select`).
-3. Press `C` to open the screen, pick the enchantments you want, and press
-   **Start search**. Or press `O` to start and stop.
-4. `J` pauses and resumes the search.
+Keys (change them in Controls): `I` choose the villager whose workstation you look at,
+`C` open the screen, `O` start/stop, `J` pause, `K` mark a storage chest.
 
-Commands: `/tradefinder` (or `/tf`) with `select`, `select manual`, `search`,
-`search <enchantment> [level] [maxPrice]`, `pause`, `stop` and `config`.
+**Reroll**: put the villager in a small space next to its workstation, carry spare
+workstations and a tool. Look at the workstation, press `I`, then press `C` and pick
+enchantments (librarians), or use `/tf want <item>`.
+
+**Level up**: mark your storage chests with `K`, add goals with `/tf level <job> [until <item>]`
+and run `/tf level start`.
+
+Commands (`/tradefinder` or `/tf`): `select [manual]`, `search [<enchantment> [level] [maxPrice]]`,
+`want <item>`, `want-under <price> <item>`, `level <job> [until <item>]`,
+`level start|stop|list|clear`, `storage only <items>|any|list|clear`, `pause`, `stop`, `config`.
 
 ## Requirements
 
@@ -52,7 +74,7 @@ Commands: `/tradefinder` (or `/tf`) with `select`, `select manual`, `search`,
 - Fabric API
 - Client side only: works on any server.
 - Optional: [Mod Menu](https://modrinth.com/mod/modmenu) (opens the screen from
-  the mods list) and Baritone (for fetching lecterns).
+  the mods list) and Baritone (for walking).
 
 ## Building
 

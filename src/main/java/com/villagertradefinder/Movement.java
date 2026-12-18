@@ -16,6 +16,8 @@ public final class Movement {
 
     private static boolean walking = false;
     private static boolean usingBaritone = false;
+    /** Most the head turns per tick while walking, in degrees. */
+    private static final float MAX_TURN = 15f;
 
     private Movement() {}
 
@@ -41,9 +43,13 @@ public final class Movement {
         }
 
         walking = true;
-        player.setYRot((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f);
-        player.setXRot(20);
-        mc.options.keyUp.setDown(true);
+        // Turn toward the goal a little each tick, so walking looks smooth.
+        float wanted = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f;
+        float turn = Math.clamp(Mth.wrapDegrees(wanted - player.getYRot()), -MAX_TURN, MAX_TURN);
+        player.setYRot(player.getYRot() + turn);
+        player.setXRot(player.getXRot() + Math.clamp(15 - player.getXRot(), -6f, 6f));
+        boolean facing = Math.abs(turn) < 45;
+        mc.options.keyUp.setDown(facing);
         mc.options.keyShift.setDown(true);
         mc.options.keyJump.setDown(player.horizontalCollision && player.onGround());
         return false;

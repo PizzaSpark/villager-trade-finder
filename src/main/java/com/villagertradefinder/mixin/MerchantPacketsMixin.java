@@ -2,6 +2,7 @@ package com.villagertradefinder.mixin;
 
 import com.villagertradefinder.Step;
 import com.villagertradefinder.TradeFinder;
+import com.villagertradefinder.hall.VillagerMemory;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
@@ -34,6 +35,7 @@ abstract class MerchantPacketsMixin {
 
     @Inject(method = "handleMerchantOffers", at = @At(value = "INVOKE", target = ON_GAME_THREAD, shift = At.Shift.AFTER))
     private void villagerTradeFinder$readOffers(ClientboundMerchantOffersPacket packet, CallbackInfo ci) {
+        VillagerMemory.onOffers(packet.getOffers(), packet.getVillagerLevel());
         if (TradeFinder.step == Step.LISTEN) TradeFinder.onOffers(packet.getOffers(), packet.getVillagerXp());
     }
 }

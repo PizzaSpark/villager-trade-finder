@@ -57,6 +57,24 @@ public class Settings {
     /** Show the status panel while searching. */
     public boolean showHud = true;
 
+    // Villagers
+    /** Labels over villagers you can see: job, level and the trade you searched for. */
+    public boolean showVillagerLabels = true;
+    /** How far away labels show, in blocks. */
+    public int labelRange = 24;
+
+    // Leveling up (automation)
+    /** Put what you buy from villagers into the storage chests. */
+    public boolean storeBought = true;
+    /** Eat from your inventory when hungry, instead of stopping. */
+    public boolean eatWhenHungry = true;
+    /** Sleep in a bed nearby at night so the night passes. */
+    public boolean sleepAtNight = true;
+    /** What to do about hostile mobs or damage: PAUSE, RETREAT, WARN or STOP. */
+    public String dangerResponse = "PAUSE";
+    /** How close a hostile mob counts as danger, in blocks. */
+    public int dangerRadius = 10;
+
     // General
     /** Save changes without asking when you close the screen. */
     public boolean autoSaveOnClose = false;

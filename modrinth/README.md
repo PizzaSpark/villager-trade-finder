@@ -5,20 +5,20 @@ game test in gallery mode (see "Regenerating" below), so they're real in-game sc
 
 ## 1. Description (required)
 
-- **Summary** (the one-liner under the title): `Rerolls a librarian for you until it sells the enchanted book you want.`
+- **Summary** (the one-liner under the title): `Remembers every villager's trades, rerolls any villager for the trade you want, and levels villagers up for you.`
 - **Description**: paste [`description.md`](description.md).
 
 ## 2. Upload a version (required)
 
 | Field | Value |
 | --- | --- |
-| File | `exports/villager-trade-finder/villager-trade-finder-0.1.0+mc26.4.1.jar` in the workspace root. Make it with `.\build.ps1 export` |
-| Version number | `0.1.0` (must match `mod_version` in `gradle.properties`) |
-| Version title | `Villager Trade Finder 0.1.0` |
+| File | `exports/villager-trade-finder/villager-trade-finder-0.2.0+mc26.4.1.jar` in the workspace root. Make it with `.\build.ps1 export` |
+| Version number | `0.2.0` (must match `mod_version` in `gradle.properties`) |
+| Version title | `Villager Trade Finder 0.2.0` |
 | Release channel | Beta (first public release; switch to Release once people have used it) |
 | Loaders | Fabric |
 | Game versions | 26.4.1 |
-| Changelog | paste [`versions/0.1.0.md`](versions/0.1.0.md) |
+| Changelog | paste [`versions/0.2.0.md`](versions/0.2.0.md) |
 | Dependencies | **Fabric API**: required. **Mod Menu**: optional. **Baritone**: optional (not on Modrinth; leave it out) |
 
 For later releases: bump `mod_version`, build, add `versions/<version>.md`, upload.
@@ -41,6 +41,10 @@ Upload in this order; mark the first one **Featured**.
 | `gallery/6-profiles.png` | Profiles | Save sets of enchantments, load one automatically on a server, share with Copy and Paste. |
 | `gallery/7-history.png` | History | Every reroll and what the librarian offered. |
 | `gallery/8-mod-menu.png` | Mod Menu | Configure it from Mod Menu. |
+| `gallery/9-villager-labels.png` | Villager labels | Every villager's job, level and trades over its head. |
+| `gallery/10-villagers-tab.png` | Find a trade | Search a trade or job; matching villagers light up green. |
+| `gallery/11-leveling.png` | Leveling villagers up | Trades for XP until the villager offers the trade you want. |
+| `gallery/12-storage.png` | Storage chests | Mark chests for the bot, and limit each to the items you choose. |
 
 ## 5. External links
 
@@ -70,7 +74,7 @@ Based on Modrinth's Content Rules and its Content Disclosures help article (as s
 | Contains Telemetry | No | The mod makes no network requests of its own. |
 | Contains Derivative Content | No | The project began as a fork of another mod, used with its authors' permission. On 2026-12-18 every part was rewritten, so no code, text or art from it is left. |
 | Photosensitivity Warning | No | Nothing flashes. |
-| External System Interactions | No | It only writes its own config and profile files. |
+| External System Interactions | No | It only writes its own config, profile, villager and storage files. |
 
 **Automation:** Modrinth allows automation mods. Its cheat rules ban X-ray, aim or PvP help,
 movement hacks (flight, speed, teleporting) and duplication. This mod's walking is normal

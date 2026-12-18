@@ -43,9 +43,18 @@ public final class TradeMatcher {
     }
 
     /** What to look for: everything ticked in the config, or one enchantment from a command. */
-    public record Criteria(Enchantment single, int singleLevel, int singlePrice) {
+    public record Criteria(Enchantment single, int singleLevel, int singlePrice, String wantText, int wantPrice) {
         public static Criteria list() {
-            return new Criteria(null, 0, 0);
+            return new Criteria(null, 0, 0, null, 0);
+        }
+
+        public static Criteria book(Enchantment enchantment, int level, int price) {
+            return new Criteria(enchantment, level, price, null, 0);
+        }
+
+        /** Any trade whose items' names contain the text, costing at most {@code price} emeralds. */
+        public static Criteria trade(String text, int price) {
+            return new Criteria(null, 0, 0, text, price);
         }
     }
 

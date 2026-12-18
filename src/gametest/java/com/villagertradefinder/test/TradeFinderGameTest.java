@@ -45,7 +45,7 @@ public class TradeFinderGameTest implements FabricClientGameTest {
      */
     private static final boolean GALLERY = System.getenv("TRADEFINDER_GALLERY") != null;
 
-    private static void shot(ClientGameTestContext ctx, String name) {
+    static void shot(ClientGameTestContext ctx, String name) {
         ctx.takeScreenshot((GALLERY ? "gallery-" : "") + name);
     }
 
@@ -82,6 +82,11 @@ public class TradeFinderGameTest implements FabricClientGameTest {
 
             screens(ctx);
             search(ctx, server);
+            HallTests.memoryAndLabels(ctx, server);
+            HallTests.rerollFletcher(ctx, server);
+            HallTests.levelFletcher(ctx, server);
+            HallTests.fletcherToMaster(ctx);
+            HallTests.upkeep(ctx, server);
         }
     }
 
@@ -247,9 +252,9 @@ public class TradeFinderGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf select"));
         ctx.waitTicks(3);
         ctx.runOnClient(mc -> {
-            if (TradeFinder.librarian == null || !mc.player.blockPosition().east(2).equals(TradeFinder.lectern)) {
+            if (TradeFinder.villager == null || !mc.player.blockPosition().east(2).equals(TradeFinder.workstation)) {
                 throw new AssertionError("/tf select didn't choose the librarian and lectern: "
-                        + TradeFinder.librarian + " " + TradeFinder.lectern);
+                        + TradeFinder.villager + " " + TradeFinder.workstation);
             }
         });
         ctx.runOnClient(mc -> mc.player.connection.sendCommand("tf search"));
@@ -266,7 +271,7 @@ public class TradeFinderGameTest implements FabricClientGameTest {
         Map<String, Object> result = ctx.computeOnClient(mc -> Map.of(
                 "found", TradeFinder.lastFound == null ? "" : TradeFinder.lastFound.getString(),
                 "rolls", TradeFinder.history.size(),
-                "lecterns", TradeFinder.countLecterns(mc.player)));
+                "lecterns", TradeFinder.countWorkstations(mc.player)));
         if (((String) result.get("found")).isEmpty()) throw new AssertionError("Search stopped without finding a trade: " + result);
 
         int villagerXp = server.computeOnServer(s -> {
@@ -328,7 +333,7 @@ public class TradeFinderGameTest implements FabricClientGameTest {
     }
 
     /** Clicks the visible widget whose text is exactly {@code text}. */
-    private static void clickWidget(ClientGameTestContext ctx, String text) {
+    static void clickWidget(ClientGameTestContext ctx, String text) {
         int[] pos = ctx.computeOnClient(mc -> {
             for (GuiEventListener child : mc.gui.screen().children()) {
                 if (child instanceof AbstractWidget widget && widget.isVisible() && widget.getMessage().getString().equals(text)) {

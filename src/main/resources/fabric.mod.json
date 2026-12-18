@@ -3,7 +3,7 @@
 	"id": "villager-trade-finder",
 	"version": "${version}",
 	"name": "Villager Trade Finder",
-	"description": "Rerolls a librarian for you until it sells the enchanted book you want.",
+	"description": "Remembers every villager's trades, rerolls any villager for the trade you want, and levels villagers up for you.",
 	"authors": ["PizzaSpark"],
 	"contact": {
 		"homepage": "https://github.com/PizzaSpark/villager-trade-finder",
