@@ -1,0 +1,65 @@
+package com.villagertradefinder;
+
+import com.villagertradefinder.config.TradeFinderConfig;
+import com.villagertradefinder.compat.BaritoneCompat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Short walks, used to fetch a dropped lectern and come back. Walks by holding the movement
+ * keys (sneaking, so it can't walk off an edge), or hands the job to Baritone when that's
+ * installed and turned on.
+ */
+public final class Movement {
+
+    private static boolean walking = false;
+    private static boolean usingBaritone = false;
+
+    private Movement() {}
+
+    /** Walks toward {@code goal}. Returns true once within {@code reach} blocks (horizontally). */
+    public static boolean walkTo(Vec3 goal, double reach) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null) return false;
+
+        double dx = goal.x - player.getX();
+        double dz = goal.z - player.getZ();
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance <= reach && Math.abs(goal.y - player.getY()) < 1.5) {
+            stop();
+            return true;
+        }
+
+        if (TradeFinderConfig.get().settings.useBaritone && BaritoneCompat.isAvailable()) {
+            if (!usingBaritone) {
+                usingBaritone = BaritoneCompat.goTo(goal);
+            }
+            if (usingBaritone) return false;
+        }
+
+        walking = true;
+        player.setYRot((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f);
+        player.setXRot(20);
+        mc.options.keyUp.setDown(true);
+        mc.options.keyShift.setDown(true);
+        mc.options.keyJump.setDown(player.horizontalCollision && player.onGround());
+        return false;
+    }
+
+    public static void stop() {
+        Minecraft mc = Minecraft.getInstance();
+        if (walking) {
+            mc.options.keyUp.setDown(false);
+            mc.options.keyShift.setDown(false);
+            mc.options.keyJump.setDown(false);
+            walking = false;
+        }
+        if (usingBaritone) {
+            BaritoneCompat.cancel();
+            usingBaritone = false;
+        }
+    }
+}

@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "villager-trade-finder",
+	"version": "${version}",
+	"name": "Villager Trade Finder",
+	"description": "Rerolls a librarian for you until it sells the enchanted book you want.",
+	"authors": ["PizzaSpark"],
+	"contact": {
+		"homepage": "https://github.com/PizzaSpark/villager-trade-finder",
+		"sources": "https://github.com/PizzaSpark/villager-trade-finder",
+		"issues": "https://github.com/PizzaSpark/villager-trade-finder/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/villager-trade-finder/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.villagertradefinder.TradeFinderClient"],
+		"modmenu": ["com.villagertradefinder.compat.ModMenuImpl"]
+	},
+	"mixins": ["villager-trade-finder.mixins.json"],
+	"accessWidener": "villager-trade-finder.accesswidener",
+	"depends": {
+		"minecraft": "~26.4",
+		"fabricloader": ">=0.20.1",
+		"fabric-api": "*",
+		"java": ">=25"
+	},
+	"suggests": {
+		"modmenu": "*",
+		"baritone": "*"
+	},
+	"custom": {
+		"modmenu": { "update_checker": false }
+	}
+}

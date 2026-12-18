@@ -1,0 +1,100 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+repositories {
+    maven {
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
+    }
+}
+
+tasks.withType(Jar).configureEach {
+	archiveBaseName.set(project.archives_base_name)
+}
+version = project.mod_version
+group = project.maven_group
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+    localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from("LICENSE") {
+		rename { "LICENSE_${project.archives_base_name}" }
+	}
+}
+
+loom {
+	accessWidenerPath = file("src/main/resources/villager-trade-finder.accesswidener")
+}
+// Client game tests: `.\build.ps1 runClientGameTest` launches the game, makes a world,
+// drives our screens and saves screenshots to build\run\clientGameTest\screenshots.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "villager-trade-finder-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Gallery mode (TRADEFINDER_GALLERY=1): start the test game big instead of resizing it later
+// (resizing a running window loses the GPU on this PC).
+loom {
+	runs.configureEach {
+		if (name == "clientGameTest" && System.getenv("TRADEFINDER_GALLERY") != null) {
+			programArgs "--width", "1280", "--height", "720"
+		}
+	}
+}
+
+// .\build.ps1 export: builds, then copies the release jar to <workspace>/exports/<mod id>/<mod id>-<version>+mc<minecraft>.jar.
+// The workspace is the first folder above this one that holds .tools; outside our workspace it goes to build/exports.
+tasks.register("export", Copy) {
+	group = "build"
+	description = "Copies the release jar to the workspace exports folder"
+	dependsOn tasks.named("build")
+	from(tasks.named("jar"))
+	def workspace = rootProject.projectDir.parentFile
+	while (workspace != null && !new File(workspace, ".tools").isDirectory()) workspace = workspace.parentFile
+	into(workspace != null ? new File(workspace, "exports/${project.archives_base_name}") : layout.buildDirectory.dir("exports").get().asFile)
+	rename { "${project.archives_base_name}-${project.mod_version}+mc${project.minecraft_version}.jar" }
+}
