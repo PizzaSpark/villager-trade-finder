@@ -12,13 +12,13 @@ game test in gallery mode (see "Regenerating" below), so they're real in-game sc
 
 | Field | Value |
 | --- | --- |
-| File | `exports/villager-trade-finder/villager-trade-finder-0.2.0+mc26.4.1.jar` in the workspace root. Make it with `.\build.ps1 export` |
-| Version number | `0.2.0` (must match `mod_version` in `gradle.properties`) |
-| Version title | `Villager Trade Finder 0.2.0` |
-| Release channel | Beta (first public release; switch to Release once people have used it) |
+| File | `exports/villager-trade-finder/villager-trade-finder-1.0.0+mc26.4.1.jar` in the workspace root. Make it with `.\build.ps1 export` |
+| Version number | `1.0.0` (must match `mod_version` in `gradle.properties`) |
+| Version title | `Villager Trade Finder 1.0.0` |
+| Release channel | Release |
 | Loaders | Fabric |
 | Game versions | 26.4, 26.4.1 |
-| Changelog | paste [`versions/0.2.0.md`](versions/0.2.0.md) |
+| Changelog | paste [`versions/1.0.0.md`](versions/1.0.0.md) |
 | Dependencies | **Fabric API**: required. **Mod Menu**: optional. **Baritone**: optional (not on Modrinth; leave it out) |
 
 For later releases: bump `mod_version`, build, add `versions/<version>.md`, upload.
